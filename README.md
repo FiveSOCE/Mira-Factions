@@ -9,7 +9,7 @@ MiraFactions follows the classic FactionsUUID-style gameplay loop while adding f
 | Server target | Java | Final JAR name | Download |
 | --- | --- | --- | --- |
 | **Paper 1.18.2** | 17 | `MiraFactions_1.18.2.jar` | [Download 1.18.2 JAR](https://github.com/FiveSOCE/Mira-Factions/releases/download/dev-1.18.2/MiraFactions_1.18.2.jar) |
-| **Paper 1.21.11–26.2** | 21 baseline; modern server may require Java 25 | `MiraFactions_1.21.11-26.2.jar` | [Download modern JAR](https://github.com/FiveSOCE/Mira-Factions/releases/download/compat-modern-1.21.11-26.2/MiraFactions_1.21.11-26.2.jar) |
+| **Paper 1.21.11–26.3** | Java 21 baseline; Paper 26.3 requires Java 25 | `MiraFactions_1.21.11-26.3.jar` | [Modern releases (26.3 CI pending)](https://github.com/FiveSOCE/Mira-Factions/releases) |
 
 **Latest Paper 1.18.2 testing build:** updated with the upgrade, faction profile, online-sorted list and claim-announcement refinements. The direct 1.18.2 download above points to the newly rebuilt and published `MiraFactions_1.18.2.jar` (verified [Java 17 build](https://github.com/FiveSOCE/Mira-Factions/actions/runs/46168088964)). Back up faction data before replacing your JAR.
 
@@ -24,9 +24,9 @@ MiraFactions follows the classic FactionsUUID-style gameplay loop while adding f
 
 These refinements are **compiled and published but still require in-game retesting**. [Full legacy configuration and documentation](https://github.com/FiveSOCE/Mira-Factions/blob/compat/1.18.2/README.md).
 
-Both versioned JARs have passed their respective GitHub Actions compilation checks and are available as verified GitHub release assets. In-game integration and functionality testing remains outstanding. The modern binary is compiled against Paper 1.21.11 and checked against 26.2. Compatibility with intermediate versions 1.19–1.21.10 is **not yet verified**.
+The legacy 1.18.2 JAR is published. The new modern 26.3 JAR is pending successful GitHub Actions compilation checks and release publication. In-game integration and functionality testing remains outstanding. The proposed modern binary is compiled against Paper 1.21.11 and checked against 26.3; this claim is conditional on CI success. Compatibility with intermediate versions 1.19–1.21.10 is **not yet verified**.
 
-**Build status:** Version-specific direct links are provided where published. A GitHub Actions or Releases link means the corresponding versioned JAR has not been verified. Compilation alone does not establish in-game compatibility; intermediate versions 1.19–1.21.10 remain unverified unless specifically documented.
+**Build status:** The new `MiraFactions_1.21.11-26.3.jar` must pass both the Paper 1.21.11 baseline and Paper 26.3 compatibility jobs before being released. Do not treat a pending build as a verified download. The 1.18.2 build is unchanged.
 
 **Installation:** Back up plugin data, remove older JAR copies and install only the build matching your server. Never install both builds together.
 
