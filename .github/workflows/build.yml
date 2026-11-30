@@ -25,7 +25,7 @@ jobs:
       - name: Verify Paper 1.21.11 compatibility
         run: gradle clean compileJava -PpaperApiVersion=1.21.11-R0.1-SNAPSHOT -PcompileJavaVersion=21 -PbytecodeJavaVersion=21 --stacktrace
 
-  compatibility-26-2:
+  compatibility-26-3:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,11 +36,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.1.0'
-      - name: Verify Paper 26.2 compatibility
-        run: gradle clean compileJava -PpaperApiVersion=26.2.build.121-stable -PcompileJavaVersion=25 -PbytecodeJavaVersion=25 --stacktrace
+      - name: Verify Paper 26.3 compatibility
+        run: gradle clean compileJava -PpaperApiVersion=26.3.build.263-stable -PcompileJavaVersion=25 -PbytecodeJavaVersion=25 --stacktrace
 
   build:
-    needs: [compatibility-1-21-11, compatibility-26-2]
+    needs: [compatibility-1-21-11, compatibility-26-3]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -56,16 +56,16 @@ jobs:
         run: gradle clean test build -PpaperApiVersion=1.21.11-R0.1-SNAPSHOT -PcompileJavaVersion=21 -PbytecodeJavaVersion=21 --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: MiraFactions_1.21.11-26.2
-          path: build/libs/MiraFactions_1.21.11-26.2.jar
+          name: MiraFactions_1.21.11-26.3
+          path: build/libs/MiraFactions_1.21.11-26.3.jar
           if-no-files-found: error
       - name: Publish release
         if: success() && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="compat-modern-1.21.11-26.2"
-          JAR="build/libs/MiraFactions_1.21.11-26.2.jar"
+          TAG="compat-modern-1.21.11-26.3"
+          JAR="build/libs/MiraFactions_1.21.11-26.3.jar"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$JAR" --clobber
           else
