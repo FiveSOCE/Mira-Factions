@@ -1,1 +1,1 @@
-rootProject.name = "MiraFactions"
+rootProject.name = "ValkyriaFactions"
