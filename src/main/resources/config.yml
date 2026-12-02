@@ -1,4 +1,4 @@
-prefix: "&5&lMira &8&l>> &r"
+prefix: "&5&lValkyria &8&l>> &r"
 
 faction:
   member-limit: 20
@@ -96,7 +96,7 @@ ftop:
   container-max-nesting-depth: 4
 
   # Normal material values are configured in ftop-values.yml.
-  # MiraShop is the primary price source; overrides/exclusions live in that file.
+  # Existing shop integration is the primary price source; overrides/exclusions live in that file.
 
 history:
   value-snapshot-minutes: 10
