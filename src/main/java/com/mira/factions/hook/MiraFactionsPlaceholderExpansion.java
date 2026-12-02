@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public final class MiraFactionsPlaceholderExpansion extends PlaceholderExpansion {
+public class MiraFactionsPlaceholderExpansion extends PlaceholderExpansion {
     private final MiraFactionsPlugin plugin;
     private final FactionService service;
     private final FactionLandValueService landValue;
