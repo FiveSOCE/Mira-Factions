@@ -24,9 +24,16 @@ ValkyriaFactions follows the classic FactionsUUID-style gameplay loop while addi
 
 These refinements are **compiled and published but still require in-game retesting**. [Full legacy configuration and documentation](https://github.com/FiveSOCE/Valkyria-Factions/blob/compat/1.18.2/README.md).
 
-The original Paper 1.18.2 MiraFactions JAR remains available as a separate legacy download. The new modern ValkyriaFactions release must pass CI and asset verification before a direct modern download appears.
+### Latest modern ValkyriaFactions overhaul
 
-**Build status:** The ValkyriaFactions modern JAR passed both configured Paper API compilation checks and the published GitHub release asset was downloaded and verified by CI. In-game compatibility and existing data migration still require staging tests.
+- Fixed 30×30 chunk map centered on the player's chunk, with unique visible-faction symbols and a dynamic Safezone/Warzone legend. Existing radius settings no longer change its dimensions; client chat width may still cause wrapping.
+- Personal Vault balance purchases for eleven available upgrades, with exact per-level pricing in `plugins/ValkyriaFactions/upgrade-prices.yml`.
+- Redesigned `/f show`, online-member-ranked `/f list [page]`, and successful manual/autoclaim announcements.
+- Money and XP-level faction bank GUI with private chat transaction prompts.
+- Explicit `/f c f|p|a` channels; Truce is no longer selectable.
+- Clickable Faction Top wealth breakdown, with faction power displayed in the points column until a dedicated points system exists.
+
+**Build status:** The [overhaul CI run](https://github.com/FiveSOCE/Valkyria-Factions/actions/runs/46891033902) passed both Paper API compilation checks, the baseline build and published release verification. The modern download above points to the verified overhaul asset. In-game testing remains outstanding.
 
 **Installation:** Back up plugin data, remove older JAR copies and install only the build matching your server. Never install both builds together.
 
@@ -141,9 +148,9 @@ then run:
 
 ## Economy, TNT and Upgrades
 
-MiraFactions includes:
+ValkyriaFactions includes:
 
-- faction bank
+- faction money and XP-level bank
 - persistent transaction history
 - member dues foundation
 - TNT storage
@@ -193,12 +200,11 @@ Supported relations:
 
 ```text
 ALLY
-TRUCE
 NEUTRAL
 ENEMY
 ```
 
-Faction chat supports public, faction, ally and truce channels. Relations can also participate in configured territory permissions.
+Faction chat supports public, faction and ally channels via `/f c p`, `/f c f` and `/f c a`. Relations can also participate in configured territory permissions.
 
 ## Common Player Commands
 
@@ -215,12 +221,16 @@ Faction chat supports public, faction, ally and truce channels. Relations can al
 | `/f claim` / `/f unclaim` | Manages territory. |
 | `/f home` / `/f sethome` | Uses/manages faction home. |
 | `/f warp <name>` / `/f setwarp <name>` | Uses/manages faction warps. |
-| `/f chat [mode]` | Changes faction chat channel. |
-| `/f ally|truce|enemy|neutral <faction>` | Manages relations. |
+| `/f c <f\|p\|a>` | Selects faction, public or ally chat. |
+| `/f ally`, `/f enemy`, `/f neutral <faction>` | Manages relations. |
 | `/f power [player]` | Shows player/faction power state. |
-| `/f info [faction]` | Shows faction information. |
+| `/f show [faction]` | Shows faction profile, ranking, power and member rosters. |
 | `/f perms` | Opens faction permission management. |
-| `/f money` | Faction bank/economy flow. |
+| `/f bank` | Opens the money and XP-level bank GUI. |
+| `/f money` | Text-based money transactions. |
+| `/f list [page]` | Lists factions by online member count. |
+| `/f map` | Displays the fixed 30×30 territory grid. |
+| `/f top` | Shows clickable faction wealth rankings. |
 | `/f tnt` | Faction TNT storage. |
 | `/f shield` | Shield control/status. |
 | `/f fly` | Requests faction flight through MiraFly. |
@@ -243,10 +253,10 @@ mirafactions.protectedzone.bypass
 
 ## Persistence
 
-Primary data files live under:
+Modern primary data files live under:
 
 ```text
-plugins/MiraFactions/
+plugins/ValkyriaFactions/
 ```
 
 including faction state, history, seasons, FTop cache and hologram state.
