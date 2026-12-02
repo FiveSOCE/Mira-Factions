@@ -364,7 +364,7 @@ public final class FactionCommand implements TabExecutor {
     private double parseDouble(String raw, double fallback) { try { return Double.parseDouble(raw); } catch (Exception ignored) { return fallback; } }
 
     private void help(Player player, int page) {
-        plugin.msg(player, "&5&m------&d MiraFactions Commands &5&m------");
+        plugin.msg(player, "&5&m------&d ValkyriaFactions Commands &5&m------");
         if (page <= 1) {
             plugin.msg(player, "&d/f create <name> &7| invite/join/leave/disband");
             plugin.msg(player, "&d/f promote/demote/role/kick/ban/unban/transfer");
