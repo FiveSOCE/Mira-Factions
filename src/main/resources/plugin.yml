@@ -34,3 +34,26 @@ permissions:
   mirafactions.protectedzone.bypass:
     description: Allows bypassing SafeZone and WarZone item, projectile and SafeZone damage protections.
     default: op
+
+  # New Project Valkyria nodes grant their existing mirafactions.* counterparts.
+  # Old LuckPerms assignments therefore remain valid during the rebrand.
+  valkyriafactions.use:
+    description: Project Valkyria player faction commands.
+    default: true
+    children:
+      mirafactions.use: true
+  valkyriafactions.admin:
+    description: Project Valkyria faction administration.
+    default: op
+    children:
+      mirafactions.admin: true
+  valkyriafactions.bypass:
+    description: Project Valkyria faction territory bypass.
+    default: op
+    children:
+      mirafactions.bypass: true
+  valkyriafactions.protectedzone.bypass:
+    description: Project Valkyria SafeZone and WarZone bypass.
+    default: op
+    children:
+      mirafactions.protectedzone.bypass: true
