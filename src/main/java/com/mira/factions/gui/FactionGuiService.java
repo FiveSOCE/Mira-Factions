@@ -91,7 +91,7 @@ public final class FactionGuiService {
         inventory.setItem(15, rankItem(faction, FactionRank.OFFICER, Material.DIAMOND_HELMET));
         inventory.setItem(16, rankItem(faction, FactionRank.COLEADER, Material.NETHERITE_HELMET));
         inventory.setItem(22, item(Material.REDSTONE, "&cReset Permissions",
-                List.of("&7Restore every permission to", "&7the MiraFactions default rank.", "", "&eClick to reset.")));
+                List.of("&7Restore every permission to", "&7the ValkyriaFactions default rank.", "", "&eClick to reset.")));
         player.openInventory(inventory);
     }
 
