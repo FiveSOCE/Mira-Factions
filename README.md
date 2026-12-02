@@ -38,7 +38,8 @@ The modern Paper 26.3 plugin is renamed to **ValkyriaFactions**, with main class
 
 - Bukkit/Paper plugin alias `provides: [MiraFactions]` keeps dependents using the old plugin name loadable during the staged migration.
 - Keep `/f`, `/factions`, `/fa` and faction gameplay intact.
-- Existing `mirafactions.*` permission nodes and `%mirafactions_*%` PlaceholderAPI expansion remain functional during the transition; migrate permissions and placeholders only once the whole ecosystem is ready.
+- New `valkyriafactions.*` permissions inherit their matching legacy `mirafactions.*` permission nodes. Existing LuckPerms grants continue to work, and new rank groups can use `valkyriafactions.use`, `.admin`, `.bypass` and `.protectedzone.bypass`.
+- Both `%valkyriafactions_*%` and `%mirafactions_*%` PlaceholderAPI namespaces are registered and share the same values, enabling gradual migration of chat and scoreboard placeholders.
 - At first startup, ValkyriaFactions copies any missing files from `plugins/MiraFactions/` into `plugins/ValkyriaFactions/`; existing data in the new directory always wins. The original legacy folder is not deleted.
 - This preserves faction claims, banks, history, season records, FTop caches and configuration where present. **Back up both folders before upgrading and verify the loaded factions on a staging server.**
 - Do not install MiraFactions and ValkyriaFactions together. The original 1.18.2 JAR and legacy branch remain separate.
