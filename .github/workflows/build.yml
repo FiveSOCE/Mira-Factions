@@ -56,18 +56,56 @@ jobs:
         run: gradle clean test build -PpaperApiVersion=1.21.11-R0.1-SNAPSHOT -PcompileJavaVersion=21 -PbytecodeJavaVersion=21 --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: MiraFactions_1.21.11-26.3
-          path: build/libs/MiraFactions_1.21.11-26.3.jar
+          name: ValkyriaFactions_1.21.11-26.3
+          path: build/libs/ValkyriaFactions_1.21.11-26.3.jar
           if-no-files-found: error
       - name: Publish release
         if: success() && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="compat-modern-1.21.11-26.3"
-          JAR="build/libs/MiraFactions_1.21.11-26.3.jar"
+          TAG="valkyria-modern-1.21.11-26.3"
+          JAR="build/libs/ValkyriaFactions_1.21.11-26.3.jar"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$JAR" --clobber
           else
-            gh release create "$TAG" "$JAR" --target "${{ github.sha }}" --title "MiraFactions v0.2.33" --notes "Disables faction member login/quit notifications by default so MiraCore remains the sole public join-message owner. Existing servers can disable the old faction notification with members.login-notifications: false and /fa reload."
+            gh release create "$TAG" "$JAR" --target "${{ github.sha }}" --title "ValkyriaFactions modern 1.21.11-26.3" --notes "Rebrands MiraFactions as ValkyriaFactions with non-destructive faction-data migration and the legacy MiraFactions plugin alias for staged compatibility. Keeps /f, /fa, legacy permissions and placeholders."
+          fi
+      - name: Verify published release asset
+        if: success() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="valkyria-modern-1.21.11-26.3"
+          JAR="ValkyriaFactions_1.21.11-26.3.jar"
+          gh release view "$TAG" --json assets --jq '.assets[].name' | grep -Fx "$JAR"
+          mkdir -p verified-release
+          gh release download "$TAG" --pattern "$JAR" --dir verified-release --clobber
+          test -s "verified-release/$JAR"
+          sha256sum "verified-release/$JAR"
+      - name: Publish verified README download
+        if: success() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path("README.md")
+          content = path.read_text()
+          tag = "valkyria-modern-1.21.11-26.3"
+          jar = "ValkyriaFactions_1.21.11-26.3.jar"
+          url = f"https://github.com/FiveSOCE/Valkyria-Factions/releases/download/{tag}/{jar}"
+          row = f"| **Paper 1.21.11–26.3** | Java 21 baseline; Paper 26.3 requires Java 25 | `{jar}` | [Download ValkyriaFactions modern JAR]({url}) |"
+          content, count = re.subn(r"(?m)^\| \*\*Paper 1\.21\.11–26\.3\*\* \|.*$", lambda _: row, content)
+          if count != 1: raise SystemExit("Expected exactly one modern compatibility row")
+          content = re.sub(r"(?m)^\*\*Build status:\*\*.*$", "**Build status:** The ValkyriaFactions modern JAR passed both configured Paper API compilation checks and the published GitHub release asset was downloaded and verified by CI. In-game compatibility and existing data migration still require staging tests.", content)
+          path.write_text(content)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: link verified ValkyriaFactions release JAR [skip ci]"
+            git push origin HEAD:main
           fi
