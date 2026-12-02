@@ -96,8 +96,8 @@ public final class FactionOperatorListener implements Listener {
     public void onMove(PlayerMoveEvent event) {
         if (event.getTo() == null || !autoMap.contains(event.getPlayer().getUniqueId())) return;
         if (event.getFrom().getWorld() == event.getTo().getWorld()
-                && event.getFrom().getChunk().getX() == event.getTo().getChunk().getX()
-                && event.getFrom().getChunk().getZ() == event.getTo().getChunk().getZ()) return;
+                && (event.getFrom().getBlockX() >> 4) == (event.getTo().getBlockX() >> 4)
+                && (event.getFrom().getBlockZ() >> 4) == (event.getTo().getBlockZ() >> 4)) return;
         showMap(event.getPlayer());
     }
 
@@ -273,8 +273,7 @@ public final class FactionOperatorListener implements Listener {
     }
 
     private void showMap(Player player) {
-        int radius = Math.max(2, plugin.getConfig().getInt("map.radius", 8));
-        for (String line : service.mapRows(player, radius)) player.sendMessage(plugin.component(line));
+        service.sendMap(player);
     }
 
     private boolean isFactionAlias(String raw) {

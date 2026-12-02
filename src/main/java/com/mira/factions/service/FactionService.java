@@ -970,52 +970,32 @@ public final class FactionService {
         return location.getWorld().getUID() + ":" + chunkX + ":" + chunkZ;
     }
 
-    /** One chat message per map row; no escaped newline or chat wrapping dependency. */
-    public static final int MAP_SIZE = 30;
-    public List<String> mapRows(Player viewer, int ignoredRadius) {
-        int centerX = viewer.getLocation().getBlockX() >> 4;
-        int centerZ = viewer.getLocation().getBlockZ() >> 4;
-        Faction mine = of(viewer.getUniqueId());
-        Map<UUID, String> symbols = new LinkedHashMap<>();
-        Map<String, String> legend = new LinkedHashMap<>();
-        List<String> rows = new ArrayList<>();
-        rows.add("&8---- &dFaction Map &8----");
-        String alphabet = "ABCDEFGHIJKLMNOPQRTUVXYZabcdefghijklmnopqrstuvwxyz0123456789";
-        for (int z = -15; z < 15; z++) {
-            StringBuilder row = new StringBuilder();
-            for (int x = -15; x < 15; x++) {
-                Location loc = new Location(viewer.getWorld(), (centerX + x) * 16.0, viewer.getY(), (centerZ + z) * 16.0);
-                TerritoryType type = territoryType(loc);
-                Faction owner = owner(loc);
-                String cell = "&7-";
-                if (type == TerritoryType.SAFEZONE) {
-                    cell = "&aS"; legend.putIfAbsent("safe", "&aS &fSafezone");
-                } else if (type == TerritoryType.WARZONE) {
-                    cell = "&cW"; legend.putIfAbsent("war", "&cW &fWarzone");
-                } else if (owner != null) {
-                    String symbol = symbols.computeIfAbsent(owner.id(), id -> {
-                        int index = symbols.size();
-                        return index < alphabet.length() ? String.valueOf(alphabet.charAt(index)) : String.valueOf((char)(0x0391 + index - alphabet.length()));
-                    });
-                    String color = owner == mine ? "&a" : switch (relation(mine, owner)) {
-                        case ALLY -> "&d";
-                        case ENEMY -> "&c";
-                        default -> "&e";
-                    };
-                    cell = color + symbol;
-                    legend.putIfAbsent(owner.id().toString(), cell + " &f" + owner.name());
-                }
-                row.append(x == 0 && z == 0 ? "&f+" : cell);
-            }
-            rows.add(row.toString());
-        }
-        rows.add("&f+ You  &7- Wilderness");
-        rows.addAll(legend.values());
-        return List.copyOf(rows);
+    public static final int MAP_SIZE = com.mira.factions.map.MapGrid.SIZE;
+
+    public Faction owner(UUID world, int chunkX, int chunkZ) {
+        UUID id = claimOwner.get(world + ":" + chunkX + ":" + chunkZ);
+        return id == null ? null : factions.get(id);
     }
 
-    public String map(Player viewer, int radius) {
-        return String.join("\n", mapRows(viewer, radius));
+    public TerritoryType territoryType(UUID world, int chunkX, int chunkZ) {
+        String key = world + ":" + chunkX + ":" + chunkZ;
+        if (safeZoneClaims.contains(key)) return TerritoryType.SAFEZONE;
+        if (warZoneClaims.contains(key)) return TerritoryType.WARZONE;
+        return claimOwner.containsKey(key) ? TerritoryType.FACTION : TerritoryType.WILDERNESS;
+    }
+
+    public void sendMap(Player viewer) {
+        new com.mira.factions.map.FactionMapRenderer(this).send(viewer);
+    }
+
+    // Legacy callers receive the same row geometry, serialized only at the API boundary.
+    public List<String> mapRows(Player viewer, int ignoredRadius) {
+        return new com.mira.factions.map.FactionMapRenderer(this).render(viewer).stream()
+                .map(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand()::serialize).toList();
+    }
+
+    public String map(Player viewer, int ignoredRadius) {
+        return String.join("\n", mapRows(viewer, ignoredRadius));
     }
 
     public Result stuck(Player player) {

@@ -26,7 +26,7 @@ These refinements are **compiled and published but still require in-game retesti
 
 ### Latest modern ValkyriaFactions overhaul
 
-- Fixed 30×30 chunk map centered on the player's chunk, with unique visible-faction symbols and a dynamic Safezone/Warzone legend. Existing radius settings no longer change its dimensions; client chat width may still cause wrapping.
+- Fixed 30×30 chunk map using a dedicated Adventure component renderer for manual and automatic maps. Every cell has territory and coordinate hover text. The player occupies row 16, column 16; north is up. The dynamic legend lists visible territories. ASCII symbols are unique until the equal-width alphabet is exhausted, then distinct relationship-color shades distinguish additional factions. Client chat width and resource packs can still affect appearance.
 - Personal Vault balance purchases for eleven available upgrades, with exact per-level pricing in `plugins/ValkyriaFactions/upgrade-prices.yml`.
 - Redesigned `/f show`, online-member-ranked `/f list [page]`, and successful manual/autoclaim announcements.
 - Money and XP-level faction bank GUI with private chat transaction prompts.

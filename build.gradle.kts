@@ -83,3 +83,10 @@ tasks.jar { archiveFileName.set("ValkyriaFactions_1.21.11-26.3.jar") }
 tasks.processResources {
     filesMatching("plugin.yml") { expand("version" to project.version) }
 }
+
+val verifyFactionMap by tasks.registering(JavaExec::class) {
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("com.mira.factions.map.MapGridCheck")
+}
+tasks.check { dependsOn(verifyFactionMap) }
