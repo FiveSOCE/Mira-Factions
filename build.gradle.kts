@@ -3,7 +3,7 @@ import java.security.MessageDigest
 
 plugins { java }
 
-group = "com.mira"
+group = "com.valkyria"
 version = "0.2.33"
 
 repositories {
@@ -78,7 +78,7 @@ tasks.withType<JavaCompile>().configureEach {
     options.release.set(bytecodeJavaVersion.get())
 }
 
-tasks.jar { archiveFileName.set("MiraFactions_1.21.11-26.3.jar") }
+tasks.jar { archiveFileName.set("ValkyriaFactions_1.21.11-26.3.jar") }
 
 tasks.processResources {
     filesMatching("plugin.yml") { expand("version" to project.version) }
