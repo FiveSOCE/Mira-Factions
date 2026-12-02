@@ -65,6 +65,11 @@ public final class FactionService {
         raw += faction.upgrade(UpgradeType.POWER) * plugin.getConfig().getDouble("upgrades.power.per-level", 10.0);
         return Math.max(0.0, raw);
     }
+    public double factionMaxPower(Faction faction) {
+        if (faction == null) return 0D;
+        if (faction.permanentPower() != null) return Math.max(0D, faction.permanentPower());
+        return Math.max(0D, faction.members().size() * plugin.getConfig().getDouble("power.maximum", 10D) + faction.powerBoost());
+    }
     public int maxClaims(Faction faction) { return Math.max(0, (int) Math.floor(factionPower(faction))); }
     public boolean raidable(Faction faction) { return faction != null && !faction.peaceful() && faction.claims().size() > maxClaims(faction); }
     public boolean shielded(Faction faction) { return faction != null && faction.shieldUntil() > System.currentTimeMillis(); }
@@ -94,7 +99,7 @@ public final class FactionService {
     }
 
     public ChatMode chatMode(UUID player) { return chatModes.getOrDefault(player, ChatMode.PUBLIC); }
-    public void chatMode(UUID player, ChatMode mode) { chatModes.put(player, mode == null ? ChatMode.PUBLIC : mode); }
+    public void chatMode(UUID player, ChatMode mode) { chatModes.put(player, mode == null || mode == ChatMode.TRUCE ? ChatMode.PUBLIC : mode); }
     public boolean autoClaim(UUID player) { return autoClaim.contains(player); }
     public void toggleAutoClaim(UUID player) { if (!autoClaim.remove(player)) autoClaim.add(player); }
     public boolean seeChunk(UUID player) { return seeChunk.contains(player); }
@@ -388,6 +393,7 @@ public final class FactionService {
                 save();
                 announce(existing, "&cEnemy faction " + faction.name() + " overclaimed one of your chunks!");
                 announce(faction, "&aOverclaimed a chunk from " + existing.name() + ".");
+                announceClaim(faction, player, location);
                 CosmeticsBridge.play(player, "faction_claim", location);
                 return Result.ok("Overclaimed enemy territory from " + existing.name() + ".");
             }
@@ -397,7 +403,16 @@ public final class FactionService {
         claimOwner.put(key, faction.id());
         save();
         CosmeticsBridge.play(player, "faction_claim", location);
+        announceClaim(faction, player, location);
         return Result.ok("Claimed this chunk for " + faction.name() + ".");
+    }
+
+    private void announceClaim(Faction faction, Player actor, Location location) {
+        int chunkX = location.getBlockX() >> 4;
+        int chunkZ = location.getBlockZ() >> 4;
+        announce(faction, "&d[Faction] &f" + actor.getName() + " &aclaimed chunk &f"
+                + chunkX + ", " + chunkZ + " &7(" + location.getWorld().getName() + ")"
+                + " &7[blocks " + (chunkX * 16) + ", " + (chunkZ * 16) + "]");
     }
 
     public Result claimRadius(Player player, int radius) {
@@ -649,6 +664,7 @@ public final class FactionService {
     }
 
     public Result relation(Player actor, String otherName, Relation wanted) {
+        if (wanted == Relation.TRUCE) return Result.fail("Truces are not available.");
         Faction mine = of(actor.getUniqueId());
         Faction other = byName(otherName);
         if (mine == null) return Result.fail("You are not in a faction.");
@@ -690,14 +706,15 @@ public final class FactionService {
     public Relation relation(Faction first, Faction second) {
         if (first == null || second == null) return Relation.NEUTRAL;
         if (first == second) return Relation.ALLY;
-        return first.relations().getOrDefault(second.id(), Relation.NEUTRAL);
+        Relation relation = first.relations().getOrDefault(second.id(), Relation.NEUTRAL);
+        return relation == Relation.TRUCE ? Relation.NEUTRAL : relation;
     }
 
     public Result deposit(Player player, double amount) {
         Faction faction = of(player.getUniqueId());
         if (faction == null) return Result.fail("You are not in a faction.");
         if (!economy.available()) return Result.fail("Vault economy is not available.");
-        if (amount <= 0) return Result.fail("Amount must be positive.");
+        if (!Double.isFinite(amount) || amount <= 0) return Result.fail("Amount must be positive.");
         if (!economy.withdraw(player, amount)) return Result.fail("You do not have enough money.");
         faction.bankBalance(faction.bankBalance() + amount);
         save();
@@ -709,11 +726,37 @@ public final class FactionService {
         if (faction == null) return Result.fail("You are not in a faction.");
         if (!hasPermission(player, FactionPermission.ECONOMY)) return Result.fail("You do not have faction permission to withdraw money.");
         if (!economy.available()) return Result.fail("Vault economy is not available.");
-        if (amount <= 0 || faction.bankBalance() < amount) return Result.fail("The faction bank does not have that much money.");
+        if (!Double.isFinite(amount) || amount <= 0 || faction.bankBalance() < amount) return Result.fail("The faction bank does not have that much money.");
         if (!economy.deposit(player, amount)) return Result.fail("Economy deposit failed.");
         faction.bankBalance(faction.bankBalance() - amount);
         save();
         return Result.ok("Withdrew " + economy.format(amount) + " from the faction bank.");
+    }
+
+    public Result depositXp(Player player, int levels) {
+        Faction faction = of(player.getUniqueId());
+        if (faction == null) return Result.fail("You are not in a faction.");
+        if (levels <= 0) return Result.fail("Enter a positive number of levels.");
+        if (player.getLevel() < levels) return Result.fail("You do not have that many XP levels.");
+        if (levels > Integer.MAX_VALUE - faction.xpBankLevels()) return Result.fail("Faction XP bank is full.");
+        player.giveExpLevels(-levels);
+        faction.xpBankLevels(faction.xpBankLevels() + levels);
+        save();
+        return Result.ok("Deposited " + levels + " XP level(s) into the faction bank.");
+    }
+
+    public Result withdrawXp(Player player, int levels) {
+        Faction faction = of(player.getUniqueId());
+        if (faction == null) return Result.fail("You are not in a faction.");
+        if (!hasPermission(player, FactionPermission.ECONOMY))
+            return Result.fail("You do not have faction permission to withdraw XP.");
+        if (levels <= 0) return Result.fail("Enter a positive number of levels.");
+        if (faction.xpBankLevels() < levels) return Result.fail("Insufficient faction XP levels.");
+        if (player.getLevel() > Integer.MAX_VALUE - levels) return Result.fail("Your XP level is too high.");
+        player.giveExpLevels(levels);
+        faction.xpBankLevels(faction.xpBankLevels() - levels);
+        save();
+        return Result.ok("Withdrew " + levels + " XP level(s) from the faction bank.");
     }
 
     public Result payFaction(Player player, String otherName, double amount) {
@@ -722,7 +765,7 @@ public final class FactionService {
         if (mine == null) return Result.fail("You are not in a faction.");
         if (!hasPermission(player, FactionPermission.ECONOMY)) return Result.fail("You do not have faction permission to transfer money.");
         if (other == null || other == mine) return Result.fail("Faction not found.");
-        if (amount <= 0 || mine.bankBalance() < amount) return Result.fail("Your faction bank does not have that much money.");
+        if (!Double.isFinite(amount) || amount <= 0 || mine.bankBalance() < amount) return Result.fail("Your faction bank does not have that much money.");
         mine.bankBalance(mine.bankBalance() - amount);
         other.bankBalance(other.bankBalance() + amount);
         save();
@@ -735,7 +778,7 @@ public final class FactionService {
         Faction faction = of(player.getUniqueId());
         if (faction == null) return Result.fail("You are not in a faction.");
         if (!hasPermission(player, FactionPermission.TNT_DEPOSIT)) return Result.fail("You do not have faction permission to deposit TNT.");
-        if (amount <= 0) return Result.fail("Amount must be positive.");
+        if (!Double.isFinite(amount) || amount <= 0) return Result.fail("Amount must be positive.");
         int capacity = tntCapacity(faction);
         int room = capacity - faction.tntBalance();
         int available = countMaterial(player, Material.TNT);
@@ -783,29 +826,33 @@ public final class FactionService {
     public Result buyUpgrade(Player player, UpgradeType type) {
         Faction faction = of(player.getUniqueId());
         if (faction == null) return Result.fail("You are not in a faction.");
+        if (type == null || !type.purchasable()) return Result.fail("This upgrade is not available.");
         if (!hasPermission(player, FactionPermission.UPGRADE)) return Result.fail("You do not have faction permission to buy upgrades.");
         int current = faction.upgrade(type);
         if (current >= type.maxLevel()) return Result.fail(type.display() + " is already max level.");
+        double cost = upgradeCost(faction, type);
+        if (!Double.isFinite(cost) || cost <= 0D) return Result.fail("Upgrade price is invalid; ask an administrator to check upgrade-prices.yml.");
+        if (!economy.available() || economy.balance(player) < cost) return Result.fail("Your personal balance needs " + economy.format(cost) + ".");
+        if (!economy.withdraw(player, cost)) return Result.fail("Could not withdraw the upgrade price from your balance.");
         int next = current + 1;
-        double base = plugin.getConfig().getDouble("upgrades.cost-base", 10000.0);
-        double multiplier = plugin.getConfig().getDouble("upgrades.cost-multiplier", 2.0);
-        double typeMultiplier = plugin.getConfig().getDouble("upgrades.costs." + type.name().toLowerCase(Locale.ROOT), 1.0);
-        double cost = base * Math.pow(multiplier, current) * typeMultiplier;
-        if (faction.bankBalance() < cost) return Result.fail("Faction bank needs " + economy.format(cost) + " for this upgrade.");
-        faction.bankBalance(faction.bankBalance() - cost);
         faction.upgrades().put(type, next);
         save();
-        announce(faction, "&dPurchased " + type.display() + " level " + next + " for " + economy.format(cost) + ".");
+        announce(faction, "&d" + player.getName() + " purchased " + type.display() + " level " + next + " for " + economy.format(cost) + " from their own balance.");
         CosmeticsBridge.play(player, "faction_upgrade", player.getLocation());
         return Result.ok(type.display() + " upgraded to level " + next + ".");
     }
 
     public double upgradeCost(Faction faction, UpgradeType type) {
+        if (faction == null || type == null || !type.purchasable()) return -1D;
         int current = faction.upgrade(type);
-        double base = plugin.getConfig().getDouble("upgrades.cost-base", 10000.0);
-        double multiplier = plugin.getConfig().getDouble("upgrades.cost-multiplier", 2.0);
-        double typeMultiplier = plugin.getConfig().getDouble("upgrades.costs." + type.name().toLowerCase(Locale.ROOT), 1.0);
-        return base * Math.pow(multiplier, current) * typeMultiplier;
+        if (current >= type.maxLevel()) return 0D;
+        File file = new File(plugin.getDataFolder(), "upgrade-prices.yml");
+        if (!file.isFile()) plugin.saveResource("upgrade-prices.yml", false);
+        YamlConfiguration prices = YamlConfiguration.loadConfiguration(file);
+        List<Double> amounts = prices.getDoubleList("upgrades." + type.name().toLowerCase(Locale.ROOT));
+        if (current >= amounts.size()) return -1D;
+        double cost = amounts.get(current);
+        return Double.isFinite(cost) && cost > 0D ? cost : -1D;
     }
 
     public Result createZone(Player player, String name) {
@@ -924,37 +971,46 @@ public final class FactionService {
     }
 
     /** One chat message per map row; no escaped newline or chat wrapping dependency. */
-    public List<String> mapRows(Player viewer, int radius) {
-        int boundedRadius = Math.max(2, Math.min(8, radius));
-        Chunk center = viewer.getLocation().getChunk();
+    public static final int MAP_SIZE = 30;
+    public List<String> mapRows(Player viewer, int ignoredRadius) {
+        int centerX = viewer.getLocation().getBlockX() >> 4;
+        int centerZ = viewer.getLocation().getBlockZ() >> 4;
         Faction mine = of(viewer.getUniqueId());
+        Map<UUID, String> symbols = new LinkedHashMap<>();
+        Map<String, String> legend = new LinkedHashMap<>();
         List<String> rows = new ArrayList<>();
         rows.add("&8---- &dFaction Map &8----");
-        for (int z = -boundedRadius; z <= boundedRadius; z++) {
+        String alphabet = "ABCDEFGHIJKLMNOPQRTUVXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        for (int z = -15; z < 15; z++) {
             StringBuilder row = new StringBuilder();
-            for (int x = -boundedRadius; x <= boundedRadius; x++) {
-                if (x == 0 && z == 0) { row.append("&f+"); continue; }
-                Location loc = new Location(viewer.getWorld(), (center.getX() + x) * 16.0,
-                        viewer.getY(), (center.getZ() + z) * 16.0);
+            for (int x = -15; x < 15; x++) {
+                Location loc = new Location(viewer.getWorld(), (centerX + x) * 16.0, viewer.getY(), (centerZ + z) * 16.0);
                 TerritoryType type = territoryType(loc);
-                if (type == TerritoryType.SAFEZONE) { row.append("&aS"); continue; }
-                if (type == TerritoryType.WARZONE) { row.append("&cW"); continue; }
                 Faction owner = owner(loc);
-                if (owner == null) { row.append("&7-"); continue; }
-                if (owner == mine) row.append("&a#");
-                else switch (relation(mine, owner)) {
-                    case ALLY -> row.append("&d#");
-                    case TRUCE -> row.append("&b#");
-                    case ENEMY -> row.append("&c#");
-                    default -> row.append("&e#");
+                String cell = "&7-";
+                if (type == TerritoryType.SAFEZONE) {
+                    cell = "&aS"; legend.putIfAbsent("safe", "&aS &fSafezone");
+                } else if (type == TerritoryType.WARZONE) {
+                    cell = "&cW"; legend.putIfAbsent("war", "&cW &fWarzone");
+                } else if (owner != null) {
+                    String symbol = symbols.computeIfAbsent(owner.id(), id -> {
+                        int index = symbols.size();
+                        return index < alphabet.length() ? String.valueOf(alphabet.charAt(index)) : String.valueOf((char)(0x0391 + index - alphabet.length()));
+                    });
+                    String color = owner == mine ? "&a" : switch (relation(mine, owner)) {
+                        case ALLY -> "&d";
+                        case ENEMY -> "&c";
+                        default -> "&e";
+                    };
+                    cell = color + symbol;
+                    legend.putIfAbsent(owner.id().toString(), cell + " &f" + owner.name());
                 }
+                row.append(x == 0 && z == 0 ? "&f+" : cell);
             }
             rows.add(row.toString());
         }
         rows.add("&f+ You  &7- Wilderness");
-        rows.add("&a# Yours  &d# Ally  &b# Truce");
-        rows.add("&c# Enemy  &e# Neutral");
-        rows.add("&aS Safezone  &cW Warzone");
+        rows.addAll(legend.values());
         return List.copyOf(rows);
     }
 
@@ -1278,6 +1334,7 @@ public final class FactionService {
             yaml.set(base + ".powerBoost", faction.powerBoost());
             yaml.set(base + ".permanentPower", faction.permanentPower());
             yaml.set(base + ".bank", faction.bankBalance());
+            yaml.set(base + ".xpBankLevels", faction.xpBankLevels());
             yaml.set(base + ".tnt", faction.tntBalance());
             yaml.set(base + ".dues", faction.dues());
             yaml.set(base + ".rentDebt", faction.rentDebt());
@@ -1338,6 +1395,7 @@ public final class FactionService {
                 faction.powerBoost(yaml.getDouble(base + ".powerBoost", 0.0));
                 if (yaml.contains(base + ".permanentPower")) faction.permanentPower(yaml.getDouble(base + ".permanentPower"));
                 faction.bankBalance(yaml.getDouble(base + ".bank", 0.0));
+                faction.xpBankLevels(yaml.getInt(base + ".xpBankLevels", 0));
                 faction.tntBalance(yaml.getInt(base + ".tnt", 0));
                 faction.dues(yaml.getDouble(base + ".dues", 0.0));
                 faction.rentDebt(yaml.getDouble(base + ".rentDebt", 0.0));

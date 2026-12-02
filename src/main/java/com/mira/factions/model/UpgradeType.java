@@ -33,6 +33,12 @@ public enum UpgradeType {
         this.maxLevel = maxLevel;
     }
 
+    public boolean purchasable() {
+        return switch (this) {
+            case POWER, MEMBER_LIMIT, SHIELD, POWER_REGEN, POWER_LOSS, ZONE_LIMIT, HOME_WARMUP, WARP_WARMUP -> false;
+            default -> true;
+        };
+    }
     public String display() { return display; }
     public Material icon() { return icon; }
     public int maxLevel() { return maxLevel; }

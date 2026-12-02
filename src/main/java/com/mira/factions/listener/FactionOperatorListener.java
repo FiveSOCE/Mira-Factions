@@ -29,13 +29,15 @@ public final class FactionOperatorListener implements Listener {
     private final MiraFactionsPlugin plugin;
     private final FactionService service;
     private final FactionLandValueService landValue;
+    private final com.mira.factions.gui.FactionBankGui bankGui;
     private final Set<UUID> autoMap = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Double> operatorPower = new ConcurrentHashMap<>();
 
-    public FactionOperatorListener(MiraFactionsPlugin plugin, FactionService service, FactionLandValueService landValue) {
+    public FactionOperatorListener(MiraFactionsPlugin plugin, FactionService service, FactionLandValueService landValue, com.mira.factions.gui.FactionBankGui bankGui) {
         this.plugin = plugin;
         this.service = service;
         this.landValue = landValue;
+        this.bankGui = bankGui;
         recoverOutOfRangeOperatorPower();
         Bukkit.getScheduler().runTaskTimer(plugin, this::enforceOperatorPower, 20L, 20L);
     }
@@ -47,26 +49,11 @@ public final class FactionOperatorListener implements Listener {
         String[] args = raw.substring(1).trim().split("\\s+");
         if (args.length == 0) return;
 
-        if (isFactionAlias(args[0]) && args.length >= 2 && args[1].equalsIgnoreCase("list")) {
-            event.setCancelled(true);
-            if (!event.getPlayer().hasPermission("mirafactions.use")) return;
-            int page = args.length >= 3 ? parseInt(args[2], 1) : 1;
-            showFactionList(event.getPlayer(), page);
-            return;
-        }
-
         if (isFactionAlias(args[0]) && args.length >= 2 && args[1].equalsIgnoreCase("value")) {
             event.setCancelled(true);
             if (!event.getPlayer().hasPermission("mirafactions.use")) return;
             Faction faction = args.length >= 3 ? service.byName(args[2]) : service.of(event.getPlayer().getUniqueId());
             showValue(event.getPlayer(), faction);
-            return;
-        }
-
-        if (isFactionAlias(args[0]) && args.length == 2 && args[1].equalsIgnoreCase("top")) {
-            event.setCancelled(true);
-            if (!event.getPlayer().hasPermission("mirafactions.use")) return;
-            showFactionTop(event.getPlayer());
             return;
         }
 
@@ -103,10 +90,6 @@ public final class FactionOperatorListener implements Listener {
             return;
         }
 
-        if (isFactionAlias(args[0]) && args.length >= 2 && Set.of("info", "show", "status").contains(args[1].toLowerCase(Locale.ROOT))) {
-            Faction faction = args.length >= 3 ? service.byName(args[2]) : service.of(event.getPlayer().getUniqueId());
-            if (faction != null) Bukkit.getScheduler().runTask(plugin, () -> showValue(event.getPlayer(), faction));
-        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -137,6 +120,7 @@ public final class FactionOperatorListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onFactionChatSpy(AsyncChatEvent event) {
+        if (bankGui.awaitingInput(event.getPlayer().getUniqueId())) return;
         Player sender = event.getPlayer();
         ChatMode mode = service.chatMode(sender.getUniqueId());
         if (mode == ChatMode.PUBLIC || service.of(sender.getUniqueId()) == null) return;
@@ -290,7 +274,7 @@ public final class FactionOperatorListener implements Listener {
 
     private void showMap(Player player) {
         int radius = Math.max(2, plugin.getConfig().getInt("map.radius", 8));
-        for (String line : service.map(player, radius).split("\\n")) player.sendMessage(plugin.component(line));
+        for (String line : service.mapRows(player, radius)) player.sendMessage(plugin.component(line));
     }
 
     private boolean isFactionAlias(String raw) {

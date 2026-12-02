@@ -34,21 +34,19 @@ public final class FactionUpgradeAuditListener implements Listener {
         Faction faction = service.byId(holder.factionId());
         if (faction == null) return;
         int beforeLevel = faction.upgrade(type);
-        double beforeBank = faction.bankBalance();
+        double beforeBalance = plugin.economy().balance(player);
         plugin.getServer().getScheduler().runTask(plugin, () -> {
             Faction now = service.byId(holder.factionId());
             if (now == null) return;
             int afterLevel = now.upgrade(type);
             if (afterLevel == beforeLevel) return;
             history.logAudit(now, player.getUniqueId(), "UPGRADE", type.name() + " upgraded from level " + beforeLevel + " to " + afterLevel + ".");
-            double delta = now.bankBalance() - beforeBank;
-            if (Math.abs(delta) > 0.0001D) history.logBank(now, player.getUniqueId(), "UPGRADE_" + type.name(), delta, now.bankBalance());
-            history.acknowledgeBank(now);
+            
         });
     }
 
     private UpgradeType typeForSlot(int slot) {
-        UpgradeType[] types = UpgradeType.values();
+        UpgradeType[] types = java.util.Arrays.stream(UpgradeType.values()).filter(UpgradeType::purchasable).toArray(UpgradeType[]::new);
         for (int i = 0; i < Math.min(SLOTS.length, types.length); i++) if (SLOTS[i] == slot) return types[i];
         return null;
     }

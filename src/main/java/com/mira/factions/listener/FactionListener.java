@@ -133,7 +133,7 @@ public final class FactionListener implements Listener {
         gui.saveVault(event.getInventory(), faction);
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onChat(AsyncChatEvent event) {
         Player player = event.getPlayer();
         ChatMode mode = service.chatMode(player.getUniqueId());
