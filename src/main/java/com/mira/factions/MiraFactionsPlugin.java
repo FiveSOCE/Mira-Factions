@@ -6,6 +6,7 @@ import com.mira.factions.gui.FTopPodiumService;
 import com.mira.factions.gui.FTopHologramService;
 import com.mira.factions.gui.FactionGuiService;
 import com.mira.factions.hook.MiraFactionsPlaceholderExpansion;
+import com.valkyria.factions.hook.ValkyriaFactionsPlaceholderExpansion;
 import com.mira.factions.hook.MiraSpawnersValueBridge;
 import com.mira.factions.listener.*;
 import com.mira.factions.service.*;
@@ -83,6 +84,7 @@ public class MiraFactionsPlugin extends JavaPlugin {
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             try {
                 new MiraFactionsPlaceholderExpansion(this, factions, landValue).register();
+                new ValkyriaFactionsPlaceholderExpansion(this, factions, landValue).register();
                 getLogger().info("PlaceholderAPI expansion registered.");
             } catch (Throwable throwable) {
                 getLogger().warning("Could not register PlaceholderAPI expansion: " + throwable.getMessage());
