@@ -9,7 +9,7 @@ ValkyriaFactions follows the classic FactionsUUID-style gameplay loop while addi
 | Server target | Java | Final JAR name | Download |
 | --- | --- | --- | --- |
 | **Paper 1.18.2** | 17 | `MiraFactions_1.18.2.jar` | [Download 1.18.2 JAR](https://github.com/FiveSOCE/Valkyria-Factions/releases/download/dev-1.18.2/MiraFactions_1.18.2.jar) |
-| **Paper 1.21.11–26.3** | Java 21 baseline; Paper 26.3 requires Java 25 | `ValkyriaFactions_1.21.11-26.3.jar` | [Modern releases — CI pending](https://github.com/FiveSOCE/Valkyria-Factions/releases) |
+| **Paper 1.21.11–26.3** | Java 21 baseline; Paper 26.3 requires Java 25 | `ValkyriaFactions_1.21.11-26.3.jar` | [Download ValkyriaFactions modern JAR](https://github.com/FiveSOCE/Valkyria-Factions/releases/download/valkyria-modern-1.21.11-26.3/ValkyriaFactions_1.21.11-26.3.jar) |
 
 **Latest Paper 1.18.2 testing build:** updated with the upgrade, faction profile, online-sorted list and claim-announcement refinements. The direct 1.18.2 download above points to the newly rebuilt and published `MiraFactions_1.18.2.jar` (verified [Java 17 build](https://github.com/FiveSOCE/Valkyria-Factions/actions/runs/46168088964)). Back up faction data before replacing your JAR.
 
@@ -26,7 +26,7 @@ These refinements are **compiled and published but still require in-game retesti
 
 The original Paper 1.18.2 MiraFactions JAR remains available as a separate legacy download. The new modern ValkyriaFactions release must pass CI and asset verification before a direct modern download appears.
 
-**Build status:** Modern ValkyriaFactions compilation and release asset verification are pending. Legacy MiraFactions builds are unchanged. An installed 26.3 server and migrated faction data have not yet been retested.
+**Build status:** The ValkyriaFactions modern JAR passed both configured Paper API compilation checks and the published GitHub release asset was downloaded and verified by CI. In-game compatibility and existing data migration still require staging tests.
 
 **Installation:** Back up plugin data, remove older JAR copies and install only the build matching your server. Never install both builds together.
 
