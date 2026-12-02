@@ -1,30 +1,32 @@
-name: MiraFactions
+name: ValkyriaFactions
+# Compatibility for depend/softdepend declarations in existing Mira plugins.
+provides: [MiraFactions]
 version: ${version}
-main: com.mira.factions.MiraFactionsPlugin
+main: com.valkyria.factions.ValkyriaFactionsPlugin
 api-version: '1.21'
 authors: [FiveS]
-description: Command-first power, claims, raiding, diplomacy, upgrades and faction warfare for the Mira plugin suite.
+description: Command-first power, claims, raiding, diplomacy, upgrades and faction warfare for Project Valkyria.
 depend: [Vault]
 softdepend: [PlaceholderAPI, LuckPerms, Essentials, MiraFly, MiraTab, MiraTags, MiraShop, MiraSpawners, MiraCosmetics]
 
 commands:
   faction:
-    description: MiraFactions main command.
+    description: ValkyriaFactions main command.
     aliases: [f, factions]
     usage: /f help
     permission: mirafactions.use
   factionadmin:
-    description: MiraFactions administration.
+    description: ValkyriaFactions administration.
     aliases: [fadmin, fa]
     usage: /fa help
     permission: mirafactions.admin
 
 permissions:
   mirafactions.use:
-    description: Allows normal MiraFactions use.
+    description: Allows normal ValkyriaFactions use.
     default: true
   mirafactions.admin:
-    description: Allows MiraFactions administration.
+    description: Allows ValkyriaFactions administration.
     default: op
   mirafactions.bypass:
     description: Allows bypassing faction territory protection.
