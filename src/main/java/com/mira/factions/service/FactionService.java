@@ -923,32 +923,43 @@ public final class FactionService {
         return location.getWorld().getUID() + ":" + chunkX + ":" + chunkZ;
     }
 
-    public String map(Player viewer, int radius) {
+    /** One chat message per map row; no escaped newline or chat wrapping dependency. */
+    public List<String> mapRows(Player viewer, int radius) {
+        int boundedRadius = Math.max(2, Math.min(8, radius));
         Chunk center = viewer.getLocation().getChunk();
-        StringBuilder out = new StringBuilder();
-        out.append("&8---- &dFaction Map &8----\n");
         Faction mine = of(viewer.getUniqueId());
-        for (int z = -radius; z <= radius; z++) {
-            for (int x = -radius; x <= radius; x++) {
-                if (x == 0 && z == 0) { out.append("&f+"); continue; }
-                Location loc = new Location(viewer.getWorld(), (center.getX() + x) * 16.0, viewer.getY(), (center.getZ() + z) * 16.0);
+        List<String> rows = new ArrayList<>();
+        rows.add("&8---- &dFaction Map &8----");
+        for (int z = -boundedRadius; z <= boundedRadius; z++) {
+            StringBuilder row = new StringBuilder();
+            for (int x = -boundedRadius; x <= boundedRadius; x++) {
+                if (x == 0 && z == 0) { row.append("&f+"); continue; }
+                Location loc = new Location(viewer.getWorld(), (center.getX() + x) * 16.0,
+                        viewer.getY(), (center.getZ() + z) * 16.0);
                 TerritoryType type = territoryType(loc);
-                if (type == TerritoryType.SAFEZONE) { out.append("&aS"); continue; }
-                if (type == TerritoryType.WARZONE) { out.append("&cW"); continue; }
+                if (type == TerritoryType.SAFEZONE) { row.append("&aS"); continue; }
+                if (type == TerritoryType.WARZONE) { row.append("&cW"); continue; }
                 Faction owner = owner(loc);
-                if (owner == null) { out.append("&7-"); continue; }
-                if (owner == mine) out.append("&a#");
+                if (owner == null) { row.append("&7-"); continue; }
+                if (owner == mine) row.append("&a#");
                 else switch (relation(mine, owner)) {
-                    case ALLY -> out.append("&d#");
-                    case TRUCE -> out.append("&b#");
-                    case ENEMY -> out.append("&c#");
-                    default -> out.append("&e#");
+                    case ALLY -> row.append("&d#");
+                    case TRUCE -> row.append("&b#");
+                    case ENEMY -> row.append("&c#");
+                    default -> row.append("&e#");
                 }
             }
-            out.append("\n");
+            rows.add(row.toString());
         }
-        out.append("&7+ You  &a# Yours  &d# Ally  &b# Truce  &c# Enemy  &e# Neutral  &aS Safe  &cW War");
-        return out.toString();
+        rows.add("&f+ You  &7- Wilderness");
+        rows.add("&a# Yours  &d# Ally  &b# Truce");
+        rows.add("&c# Enemy  &e# Neutral");
+        rows.add("&aS Safezone  &cW Warzone");
+        return List.copyOf(rows);
+    }
+
+    public String map(Player viewer, int radius) {
+        return String.join("\n", mapRows(viewer, radius));
     }
 
     public Result stuck(Player player) {

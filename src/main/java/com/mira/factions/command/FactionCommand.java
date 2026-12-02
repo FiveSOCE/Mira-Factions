@@ -137,7 +137,7 @@ public final class FactionCommand implements TabExecutor {
     }
 
     private boolean showMap(Player player) {
-        for (String line : service.map(player, Math.max(2, plugin.getConfig().getInt("map.radius", 4))).split("\\n")) player.sendMessage(plugin.component(line));
+        for (String line : service.mapRows(player, plugin.getConfig().getInt("map.radius", 4))) player.sendMessage(plugin.component(line));
         return true;
     }
 

@@ -67,7 +67,7 @@ stuck:
   search-radius-chunks: 10
 
 map:
-  radius: 8
+  radius: 4
 
 seechunk:
   particle: "END_ROD"
