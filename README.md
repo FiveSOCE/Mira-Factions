@@ -1,17 +1,17 @@
-# MiraFactions
+# ValkyriaFactions
 
-Power, territory, raiding and faction-management system for the Mira Paper server suite.
+Power, territory, raiding and faction-management system for the Project Valkyria Paper server suite.
 
-MiraFactions follows the classic FactionsUUID-style gameplay loop while adding faction ranks, granular permissions, diplomacy, economy, TNT, upgrades, zones, SafeZone/WarZone protection, seasonal FTop data and deep integration with the wider Mira ecosystem.
+ValkyriaFactions follows the classic FactionsUUID-style gameplay loop while adding faction ranks, granular permissions, diplomacy, economy, TNT, upgrades, zones, SafeZone/WarZone protection, seasonal FTop data and deep integration with the wider Project Valkyria ecosystem.
 
 ## Downloads and compatibility
 
 | Server target | Java | Final JAR name | Download |
 | --- | --- | --- | --- |
-| **Paper 1.18.2** | 17 | `MiraFactions_1.18.2.jar` | [Download 1.18.2 JAR](https://github.com/FiveSOCE/Mira-Factions/releases/download/dev-1.18.2/MiraFactions_1.18.2.jar) |
-| **Paper 1.21.11–26.3** | Java 21 baseline; Paper 26.3 requires Java 25 | `MiraFactions_1.21.11-26.3.jar` | [Modern releases (26.3 CI pending)](https://github.com/FiveSOCE/Mira-Factions/releases) |
+| **Paper 1.18.2** | 17 | `MiraFactions_1.18.2.jar` | [Download 1.18.2 JAR](https://github.com/FiveSOCE/Valkyria-Factions/releases/download/dev-1.18.2/MiraFactions_1.18.2.jar) |
+| **Paper 1.21.11–26.3** | Java 21 baseline; Paper 26.3 requires Java 25 | `ValkyriaFactions_1.21.11-26.3.jar` | [Modern releases — CI pending](https://github.com/FiveSOCE/Valkyria-Factions/releases) |
 
-**Latest Paper 1.18.2 testing build:** updated with the upgrade, faction profile, online-sorted list and claim-announcement refinements. The direct 1.18.2 download above points to the newly rebuilt and published `MiraFactions_1.18.2.jar` (verified [Java 17 build](https://github.com/FiveSOCE/Mira-Factions/actions/runs/46168088964)). Back up faction data before replacing your JAR.
+**Latest Paper 1.18.2 testing build:** updated with the upgrade, faction profile, online-sorted list and claim-announcement refinements. The direct 1.18.2 download above points to the newly rebuilt and published `MiraFactions_1.18.2.jar` (verified [Java 17 build](https://github.com/FiveSOCE/Valkyria-Factions/actions/runs/46168088964)). Back up faction data before replacing your JAR.
 
 ### What's new in the Paper 1.18.2 build
 
@@ -22,15 +22,26 @@ MiraFactions follows the classic FactionsUUID-style gameplay loop while adding f
 - Successful manual and automatic chunk claims notify online faction members of the claimant and chunk coordinates.
 - Prior refinements include the per-faction `/f map` legend, removal of Truce, explicit `/f c f|p|a` channel selection, `/f bank` money/XP GUI, and clickable `/f top` wealth breakdown.
 
-These refinements are **compiled and published but still require in-game retesting**. [Full legacy configuration and documentation](https://github.com/FiveSOCE/Mira-Factions/blob/compat/1.18.2/README.md).
+These refinements are **compiled and published but still require in-game retesting**. [Full legacy configuration and documentation](https://github.com/FiveSOCE/Valkyria-Factions/blob/compat/1.18.2/README.md).
 
-The legacy 1.18.2 JAR is published. The new modern 26.3 JAR is pending successful GitHub Actions compilation checks and release publication. In-game integration and functionality testing remains outstanding. The proposed modern binary is compiled against Paper 1.21.11 and checked against 26.3; this claim is conditional on CI success. Compatibility with intermediate versions 1.19–1.21.10 is **not yet verified**.
+The original Paper 1.18.2 MiraFactions JAR remains available as a separate legacy download. The new modern ValkyriaFactions release must pass CI and asset verification before a direct modern download appears.
 
-**Build status:** The new `MiraFactions_1.21.11-26.3.jar` must pass both the Paper 1.21.11 baseline and Paper 26.3 compatibility jobs before being released. Do not treat a pending build as a verified download. The 1.18.2 build is unchanged.
+**Build status:** Modern ValkyriaFactions compilation and release asset verification are pending. Legacy MiraFactions builds are unchanged. An installed 26.3 server and migrated faction data have not yet been retested.
 
 **Installation:** Back up plugin data, remove older JAR copies and install only the build matching your server. Never install both builds together.
 
-[Legacy source](https://github.com/FiveSOCE/Mira-Factions/tree/compat/1.18.2) · [Modern source](https://github.com/FiveSOCE/Mira-Factions) · [All releases](https://github.com/FiveSOCE/Mira-Factions/releases)
+[Legacy source](https://github.com/FiveSOCE/Valkyria-Factions/tree/compat/1.18.2) · [Modern source](https://github.com/FiveSOCE/Valkyria-Factions) · [All releases](https://github.com/FiveSOCE/Valkyria-Factions/releases)
+
+## Valkyria rebrand and compatibility
+
+The modern Paper 26.3 plugin is renamed to **ValkyriaFactions**, with main class `com.valkyria.factions.ValkyriaFactionsPlugin`. The existing `com.mira.factions.*` classes remain as binary compatibility interfaces until other plugins migrate.
+
+- Bukkit/Paper plugin alias `provides: [MiraFactions]` keeps dependents using the old plugin name loadable during the staged migration.
+- Keep `/f`, `/factions`, `/fa` and faction gameplay intact.
+- Existing `mirafactions.*` permission nodes and `%mirafactions_*%` PlaceholderAPI expansion remain functional during the transition; migrate permissions and placeholders only once the whole ecosystem is ready.
+- At first startup, ValkyriaFactions copies any missing files from `plugins/MiraFactions/` into `plugins/ValkyriaFactions/`; existing data in the new directory always wins. The original legacy folder is not deleted.
+- This preserves faction claims, banks, history, season records, FTop caches and configuration where present. **Back up both folders before upgrading and verify the loaded factions on a staging server.**
+- Do not install MiraFactions and ValkyriaFactions together. The original 1.18.2 JAR and legacy branch remain separate.
 
 ## Dependencies and installation
 
