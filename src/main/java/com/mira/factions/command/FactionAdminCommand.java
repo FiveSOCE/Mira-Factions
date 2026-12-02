@@ -47,7 +47,7 @@ public final class FactionAdminCommand implements TabExecutor {
         switch (args[0].toLowerCase(Locale.ROOT)) {
             case "reload" -> {
                 plugin.reloadConfig();
-                plugin.msg(sender, "&aMiraFactions config reloaded.");
+                plugin.msg(sender, "&aValkyriaFactions config reloaded.");
             }
             case "save" -> {
                 service.save();
