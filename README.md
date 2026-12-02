@@ -33,7 +33,7 @@ These refinements are **compiled and published but still require in-game retesti
 - Explicit `/f c f|p|a` channels; Truce is no longer selectable.
 - Clickable Faction Top wealth breakdown, with faction power displayed in the points column until a dedicated points system exists.
 
-**Build status:** The [overhaul CI run](https://github.com/FiveSOCE/Valkyria-Factions/actions/runs/46891033902) passed both Paper API compilation checks, the baseline build and published release verification. The modern download above points to the verified overhaul asset. In-game testing remains outstanding.
+**Build status:** The ValkyriaFactions modern JAR passed both configured Paper API compilation checks and the published GitHub release asset was downloaded and verified by CI. In-game compatibility and existing data migration still require staging tests.
 
 **Installation:** Back up plugin data, remove older JAR copies and install only the build matching your server. Never install both builds together.
 
