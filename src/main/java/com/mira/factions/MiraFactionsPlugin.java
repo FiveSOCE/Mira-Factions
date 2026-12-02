@@ -18,7 +18,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
-public final class MiraFactionsPlugin extends JavaPlugin {
+/** Legacy Java API class kept for existing integrations during the staged rename. */
+public class MiraFactionsPlugin extends JavaPlugin {
     private static final LegacyComponentSerializer AMPERSAND = LegacyComponentSerializer.legacyAmpersand();
     private FactionService factions;
     private EconomyHook economy;
@@ -29,6 +30,7 @@ public final class MiraFactionsPlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        ValkyriaFactionsDataMigration.migrate(this);
         saveDefaultConfig();
         economy = new EconomyHook(this);
         factions = new FactionService(this, economy);
@@ -107,7 +109,7 @@ public final class MiraFactionsPlugin extends JavaPlugin {
         Bukkit.getScheduler().runTaskTimer(this, landValue::flushIfDirty, 20L * 60L, 20L * 60L);
         Bukkit.getScheduler().runTaskTimer(this, ftopHologram::refresh, 40L, 20L * 30L);
 
-        getLogger().info("MiraFactions v" + getPluginMeta().getVersion() + " enabled with " + factions.all().size() + " faction(s). Season: " + seasons.currentSeason());
+        getLogger().info("ValkyriaFactions v" + getPluginMeta().getVersion() + " enabled with " + factions.all().size() + " faction(s). Season: " + seasons.currentSeason());
     }
 
     private void installMiraShopPriceBridge() {
@@ -136,7 +138,7 @@ public final class MiraFactionsPlugin extends JavaPlugin {
     }
 
     public Component component(String raw) { return AMPERSAND.deserialize(raw == null ? "" : raw); }
-    public void msg(CommandSender sender, String raw) { sender.sendMessage(component(getConfig().getString("prefix", "&5&lMira &8>> &r") + raw)); }
+    public void msg(CommandSender sender, String raw) { sender.sendMessage(component(getConfig().getString("prefix", "&5&lValkyria &8>> &r") + raw)); }
     public FactionService factions() { return factions; }
     public EconomyHook economy() { return economy; }
     public FactionHistoryService history() { return history; }
