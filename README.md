@@ -9,7 +9,7 @@ ValkyriaFactions follows the classic FactionsUUID-style gameplay loop while addi
 | Server target | Java | Final JAR name | Download |
 | --- | --- | --- | --- |
 | **Paper 1.18.2** | 17 | `MiraFactions_1.18.2.jar` | [Download 1.18.2 JAR](https://github.com/FiveSOCE/Valkyria-Factions/releases/download/dev-1.18.2/MiraFactions_1.18.2.jar) |
-| **Paper 1.21.11–26.3** | Java 21 baseline; Paper 26.3 requires Java 25 | `ValkyriaFactions_1.21.11-26.3.jar` | [Download ValkyriaFactions modern JAR](https://github.com/FiveSOCE/Valkyria-Factions/releases/download/valkyria-modern-1.21.11-26.3/ValkyriaFactions_1.21.11-26.3.jar) |
+| **Paper 1.21.11–26.3** | Java 21 baseline; Paper 26.3 requires Java 25 | `ValkyriaFactions_1.21.11-26.3.jar` | [Download modern JAR](https://github.com/FiveSOCE/Valkyria-Factions/releases/download/valkyria-modern-1.21.11-26.3/ValkyriaFactions_1.21.11-26.3.jar) |
 
 **Latest Paper 1.18.2 testing build:** updated with the upgrade, faction profile, online-sorted list and claim-announcement refinements. The direct 1.18.2 download above points to the newly rebuilt and published `MiraFactions_1.18.2.jar` (verified [Java 17 build](https://github.com/FiveSOCE/Valkyria-Factions/actions/runs/46168088964)). Back up faction data before replacing your JAR.
 
@@ -33,7 +33,7 @@ These refinements are **compiled and published but still require in-game retesti
 - Explicit `/f c f|p|a` channels; Truce is no longer selectable.
 - Clickable Faction Top wealth breakdown, with faction power displayed in the points column until a dedicated points system exists.
 
-**Build status:** The ValkyriaFactions modern JAR passed both configured Paper API compilation checks and the published GitHub release asset was downloaded and verified by CI. In-game compatibility and existing data migration still require staging tests.
+**Build status:** Modern build passed ([CI run 47096115860](https://github.com/FiveSOCE/Valkyria-Factions/actions/runs/47096115860), source `a7cb363`). Published JAR SHA-256: `5a1ef51c987da3ddacaf61acea992055b4cfeebb7e564f62c7c821ccd0ed8be4`. Live integration testing remains outstanding.
 
 **Installation:** Back up plugin data, remove older JAR copies and install only the build matching your server. Never install both builds together.
 
@@ -260,3 +260,9 @@ plugins/ValkyriaFactions/
 ```
 
 including faction state, history, seasons, FTop cache and hologram state.
+
+## Seasons integration (modern build)
+
+Clears player factions, claims, banks, upgrades, vaults and power; preserves staff-defined SafeZone/WarZone and history.
+
+Use only on a disposable staging server until full integration testing passes.
