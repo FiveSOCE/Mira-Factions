@@ -1294,6 +1294,22 @@ public final class FactionService {
         }
     }
 
+    public void resetSeasonalFactions() {
+        factions.clear();
+        playerFaction.clear();
+        claimOwner.clear();
+        power.clear();
+        chatModes.clear();
+        autoClaim.clear();
+        seeChunk.clear();
+        factionFlight.clear();
+        homeCooldown.clear();
+        warpCooldown.clear();
+        graceUntil = 0;
+        lastDailyCollection = 0;
+        save();
+    }
+
     public void save() {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("meta.graceUntil", graceUntil);
@@ -1346,7 +1362,7 @@ public final class FactionService {
             file.getParentFile().mkdirs();
             yaml.save(file);
         } catch (IOException exception) {
-            plugin.getLogger().severe("Failed to save factions.yml: " + exception.getMessage());
+            throw new IllegalStateException("Failed to save factions.yml", exception);
         }
     }
 

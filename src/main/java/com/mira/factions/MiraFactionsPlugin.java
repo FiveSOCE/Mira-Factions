@@ -154,4 +154,13 @@ public class MiraFactionsPlugin extends JavaPlugin {
     public FactionLandValueService landValue() { return landValue; }
     public FactionSeasonService seasons() { return seasons; }
     public FTopHologramService ftopHologram() { return ftopHologram; }
+
+    public void validateSeasonReset(String target, String season) {
+        if (!"FACTIONS".equals(target) || season == null || !season.matches("[A-Za-z0-9_-]{1,48}") || !org.bukkit.Bukkit.isPrimaryThread() || !org.bukkit.Bukkit.getOnlinePlayers().isEmpty() || factions == null)
+            throw new IllegalStateException("Invalid seasonal reset or active players");
+    }
+    public void resetSeasonData(String target, String season) throws Exception {
+        validateSeasonReset(target, season);
+        factions.resetSeasonalFactions();
+    }
 }
